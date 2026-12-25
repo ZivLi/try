@@ -79,6 +79,16 @@
     timer = setTimeout(load, 30000);  // 30 秒后自动再试
   }
 
+  // 新地址正在生效：保持“正在连接”，10 秒后再取一次
+  function starting(data) {
+    statusEl.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span><br>正在连接…';
+    goEl.hidden = true;
+    retryEl.hidden = true;
+    metaEl.textContent = '服务刚重启，马上就好';
+    clearTimeout(timer);
+    timer = setTimeout(load, 10000);
+  }
+
   function load() {
     statusEl.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span><br>正在连接…';
     retryEl.hidden = true;
@@ -90,6 +100,7 @@
       return r.json();
     }).then(function (data) {
       if (done) return; done = true; clearTimeout(to);
+      if (data && !data.up && data.status === 'starting') return starting(data);
       if (!data || !data.up || !data.url) return offline(null, data);
       var origin = new URL(data.url);
       var dest = new URL(targetPath(), origin.origin);
